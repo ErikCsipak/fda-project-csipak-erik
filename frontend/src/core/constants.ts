@@ -1,14 +1,7 @@
-export const COMPONENT_NAMES: Record<string, string> = {
-  hemoglobin: 'Hemoglobin',
-  glucose: 'Vércukor',
-  cholesterol: 'Koleszterin',
-  whiteBloodCells: 'Fehérvérsejtszám',
-  platelets: 'Trombocitaszám',
-  hematocrit: 'Hematokrit',
-  creatinine: 'Kreatinin',
-  uricAcid: 'Húgysav',
-  sodium: 'Nátrium',
-  potassium: 'Kálium'
-};
+// Blood test components are loaded dynamically from the backend (/api/recommendations),
+// which is seeded via Flyway migrations. This keeps the frontend in sync with the database
+// without needing a hardcoded list here.
+export function componentLabel(component: string): string {
+  return component.toUpperCase();
+}
 
-export const COMPONENTS = Object.keys(COMPONENT_NAMES);

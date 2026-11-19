@@ -1,0 +1,22 @@
+INSERT INTO recommended_values (component, minimum_value, maximum_value, unit, description) VALUES
+('RBC', 4.2, 5.9, '10^12/L', 'Red blood cell count: the number of circulating red blood cells, responsible for oxygen and carbon-dioxide transport.'),
+('HGB', 120, 170, 'g/L', 'Hemoglobin: the oxygen-binding protein concentration found in red blood cells.'),
+('HCT', 36, 50, '%', 'Hematocrit: the proportion of blood volume occupied by blood cells, mainly red blood cells.'),
+('MCV', 80, 100, 'fL', 'Mean corpuscular volume: the average size of individual red blood cells, helps identify the type of anemia.'),
+('MCH', 27, 33, 'pg', 'Mean corpuscular hemoglobin: the average mass of hemoglobin contained in a single red blood cell.'),
+('MCHC', 320, 360, 'g/L', 'Mean corpuscular hemoglobin concentration: the hemoglobin concentration relative to the cell volume.'),
+('RDW', 11.5, 14.5, '%', 'Red cell distribution width: indicates the variability in red blood cell size.'),
+('RET', 0.5, 2.5, '%', 'Reticulocyte count: the proportion of immature red blood cells, reflecting bone marrow production capacity.'),
+('WBC', 4.0, 10.0, '10^9/L', 'White blood cell count: the total of immune system cells; changes with infection, inflammation or immune disorders.'),
+('NEUT', 2.0, 7.0, '10^9/L', 'Neutrophil granulocytes: the most common white blood cell type, responsible for fighting bacterial infections.'),
+('LYMPH', 1.0, 3.0, '10^9/L', 'Lymphocytes: T- and B-cells; mainly involved in fighting viral infections and immune memory.'),
+('MONO', 0.2, 1.0, '10^9/L', 'Monocytes: cells responsible for phagocytosis of pathogens and dead cells.'),
+('EO', 0.0, 0.5, '10^9/L', 'Eosinophil granulocytes: a cell group that increases during allergic reactions and parasitic infections.'),
+('BASO', 0.0, 0.2, '10^9/L', 'Basophil granulocytes: a rare cell type involved in allergic and inflammatory responses.'),
+('PLT', 150, 400, '10^9/L', 'Platelet count: cells essential for blood clotting and wound healing.'),
+('MPV', 7.5, 11.5, 'fL', 'Mean platelet volume: the average size of platelets (younger platelets are larger).'),
+('ESR', 0, 20, 'mm/h', 'Erythrocyte sedimentation rate: a general indicator of inflammatory processes in the body.'),
+('CRP', 0, 5, 'mg/L', 'C-reactive protein: the most sensitive and fastest-reacting protein marker of acute inflammation and infection.'),
+('GLUCOSE', 3.9, 5.6, 'mmol/L', 'Fasting blood glucose: the basic parameter for carbohydrate metabolism and diabetes screening.'),
+('CREATININE', 45, 90, 'µmol/L', 'Creatinine: the key laboratory value for kidney excretory function and filtration capacity (eGFR).');
+

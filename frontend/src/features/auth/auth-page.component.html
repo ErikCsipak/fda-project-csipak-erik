@@ -1,17 +1,19 @@
 <ion-content class="auth-page">
     <div class="auth-card">
       <div class="brand"><span class="brand-mark"><ion-icon [icon]="heart"></ion-icon></span>Lyfe<span>Pulse</span></div>
-      <p class="eyebrow">EGÉSZSÉGED, EGY HELYEN</p>
-      <h1>{{ register ? 'Hozd létre a fiókod' : 'Üdv újra!' }}</h1>
-      <p class="muted">{{ register ? 'Regisztrálj, és kezdd el követni a laboreredményeidet.' : 'Lépj be az egészségügyi fiókodba.' }}</p>
+      <p class="eyebrow">YOUR HEALTH, IN ONE PLACE</p>
+      <h1>{{ register ? 'Create your account' : 'Welcome back!' }}</h1>
+      <p class="muted">{{ register ? 'Sign up and start tracking your lab results.' : 'Log in to your health account.' }}</p>
       <form (ngSubmit)="submit()">
-        <ion-item><ion-label position="stacked">E-mail</ion-label><ion-input type="email" [(ngModel)]="email" name="email" required /></ion-item>
-        <ion-item><ion-label position="stacked">Jelszó (legalább 8 karakter)</ion-label><ion-input type="password" [(ngModel)]="password" name="password" minlength="8" required /></ion-item>
+        <ion-item><ion-label position="stacked">Email</ion-label><ion-input type="email" [(ngModel)]="email" name="email" required /></ion-item>
+        <ion-item><ion-label position="stacked">Password (at least 8 characters)</ion-label><ion-input type="password" [(ngModel)]="password" name="password" minlength="8" required /></ion-item>
         @if (error) { <p class="error">{{ error }}</p> }
-        <ion-button expand="block" type="submit">{{ register ? 'Regisztráció' : 'Bejelentkezés' }}<ion-icon slot="end" [icon]="logInOutline" /></ion-button>
+        <ion-button expand="block" type="submit">{{ register ? 'Register' : 'Log in' }}<ion-icon slot="end" [icon]="logInOutline" /></ion-button>
       </form>
       <button class="link-button" type="button" (click)="register = !register; error = ''">
-        {{ register ? 'Már van fiókod? Bejelentkezés' : 'Nincs még fiókod? Regisztráció' }}
+        {{ register ? 'Already have an account? Log in' : 'Don\'t have an account yet? Register' }}
       </button>
     </div>
 </ion-content>
+
+

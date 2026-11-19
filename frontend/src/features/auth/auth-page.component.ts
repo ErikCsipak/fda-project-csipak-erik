@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { NavController } from '@ionic/angular/standalone'; // Router helyett NavController
+import { NavController } from '@ionic/angular/standalone';
 import { IonButton, IonContent, IonIcon, IonInput, IonItem, IonLabel } from '@ionic/angular/standalone';
 import { heart, logInOutline } from 'ionicons/icons';
 import { addIcons } from 'ionicons';
@@ -18,7 +18,7 @@ import { AuthResponse } from '../../core/models';
 export class AuthPageComponent {
   private readonly api = inject(ApiService);
   private readonly auth = inject(AuthService);
-  private readonly navCtrl = inject(NavController); // Injectáld a NavController-t
+  private readonly navCtrl = inject(NavController);
 
   readonly heart = heart;
   readonly logInOutline = logInOutline;
@@ -40,7 +40,8 @@ export class AuthPageComponent {
         await this.auth.login(result.token);
         this.navCtrl.navigateRoot('/dashboard', { animated: true, animationDirection: 'forward' });
       },
-      error: error => this.error = error.error?.error ?? 'A kérés sikertelen'
+      error: error => this.error = error.error?.error ?? 'Request failed'
     });
   }
 }
+

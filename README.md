@@ -41,7 +41,7 @@ The frontend is an Ionic Angular application using standalone components and Ang
 In WSL, the steps are similar to the PowerShell steps, but sometimes the environmental variables can get "stuck", as well as docker desktop.
 
 In that case the sympthoms are the following:
-- backend logs show `org.postgresql.util.PSQLException: Connection to localhost:5432 refused.` or `Password authentication failed for user "USERNAME"`
+- backend logs show `org.postgresql.util.PSQLException: Connection to localhost:55432 refused.` or `Password authentication failed for user "USERNAME"`
 - frontend requests are blocked by CORS policy
 
 In this case the real problem is that the backend application cannot reach the postgresql server running in the docker container.
@@ -54,11 +54,12 @@ sudo service postgresql stop
 docker compose up -d
 ```
 
-Verify that localhost:5432 now accepts the project credentials:
+Verify that localhost:55432 now accepts the project credentials:
 
 ```shell
 PGPASSWORD=lyfepulse psql \
 -h localhost \
+-p 55432 \
 -U lyfepulse \
 -d lyfepulse \
 -c "select current_user, current_database();"
@@ -71,7 +72,7 @@ mvn quarkus:dev
 ```
 ## Configuration
 
-The backend defaults to `jdbc:postgresql://localhost:5432/lyfepulse`, user `lyfepulse`, password `lyfepulse`. Override `DB_URL`, `DB_USER`, `DB_PASSWORD`, and `CORS_ORIGINS` as environment variables if needed. To change the frontend API URL, update `frontend/src/environments/environment.ts` for development and `environment.production.ts` for production builds.
+The backend defaults to `jdbc:postgresql://localhost:55432/lyfepulse`, user `lyfepulse`, password `lyfepulse`. Override `DB_URL`, `DB_USER`, `DB_PASSWORD`, and `CORS_ORIGINS` as environment variables if needed. To change the frontend API URL, update `frontend/src/environments/environment.ts` for development and `environment.production.ts` for production builds.
 
 To stop PostgreSQL:
 

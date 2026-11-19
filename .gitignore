@@ -1,6 +1,7 @@
 backend/target/
-BlockChain2026/frontend/node_modules/
-BlockChain2026/frontend/dist/
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
 frontend/*.tsbuildinfo
 .DS_Store
 .idea/

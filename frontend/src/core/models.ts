@@ -1,6 +1,7 @@
 export interface Test {
   id: number;
   createdAt: string;
+  createdBy: string;
   values: Record<string, number>;
 }
 
@@ -9,6 +10,7 @@ export interface Recommendation {
   minimum: number;
   maximum: number;
   unit: string;
+  description: string;
 }
 
 export interface TestRow {
@@ -19,3 +21,5 @@ export interface TestRow {
 export interface AuthResponse {
   token: string;
 }
+
+

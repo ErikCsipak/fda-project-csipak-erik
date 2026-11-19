@@ -8,7 +8,7 @@ import { Recommendation, Test } from '../../core/models';
   imports: [DatePipe],
   template: `
     @if (!values.length) {
-      <div class="empty-chart">Ehhez a komponenshez még nincs elmentett érték.</div>
+      <div class="empty-chart">No saved values for this component yet.</div>
     } @else {
       <div class="chart">
         <div class="chart-y"><span>{{ max.toFixed(1) }}</span><span>{{ ((max + min) / 2).toFixed(1) }}</span><span>{{ min.toFixed(1) }}</span></div>
