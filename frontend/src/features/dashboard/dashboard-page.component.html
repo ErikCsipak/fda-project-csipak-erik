@@ -1,0 +1,76 @@
+<ion-header>
+    <ion-toolbar>
+        <ion-title><span class="brand-small"><ion-icon [icon]="heart"></ion-icon> Lyfe<span>Pulse</span></span>
+        </ion-title>
+        <ion-button slot="end" fill="clear" (click)="logout()">
+            <ion-icon [icon]="logOutOutline"></ion-icon>
+        </ion-button>
+    </ion-toolbar>
+</ion-header>
+<ion-content>
+    <main class="dashboard">
+        <div class="welcome">
+            <div><p class="eyebrow">VÉRKÉP KÖVETÉS</p>
+                <h1>Az egészséged, egy ritmusban.</h1>
+                <p class="muted">Mentsd el a laboreredményeidet, és kövesd a változásokat.</p></div>
+            <ion-button (click)="open = true">
+                <ion-icon slot="start" [icon]="add"></ion-icon>
+                Add bloodtest
+            </ion-button>
+        </div>
+        @if (error) {
+            <p class="error">{{ error }}</p>
+        }
+        <section class="section-head">
+            <div><p class="eyebrow">ELMENTETT EREDMÉNYEK</p>
+                <h2>Legutóbbi vértesztek</h2></div>
+        </section>
+        @if (!tests.length) {
+            <ion-card class="empty-card">
+                <ion-card-content>Még nincs elmentett vérteszt. Add hozzá az első eredményedet!</ion-card-content>
+            </ion-card>
+        } @else {
+            <div class="test-grid">@for (test of tests; track test.id) {
+                <ion-card button (click)="selected = test">
+                    <ion-card-header>
+                        <ion-card-title>Vérteszt #{{ test.id }}</ion-card-title>
+                    </ion-card-header>
+                    <ion-card-content><span class="date">{{ test.createdAt | date:'short' }}</span>
+                        <p>{{ objectKeys(test.values).length }} komponens rögzítve</p></ion-card-content>
+                </ion-card>
+            }</div>
+        }
+        @if (current; as test) {
+            <section class="detail">
+                <div class="section-head">
+                    <div><p class="eyebrow">KIVÁLASZTOTT EREDMÉNY</p>
+                        <h2>Értékek és alakulás</h2></div>
+                    <ion-select [value]="chartComponent" interface="popover"
+                                (ionChange)="chartComponent = $event.detail.value">@for (component of components; track component) {
+                        <ion-select-option [value]="component">{{ names[component] }}</ion-select-option>
+                    }</ion-select>
+                </div>
+                <ion-list class="value-list">@for (entry of test.values | keyvalue; track entry.key) {
+                    <ion-item>
+                        <ion-label>
+                            <strong>{{ names[entry.key] }}</strong><small>{{ recommendationFor(entry.key)?.minimum }}
+                            –{{ recommendationFor(entry.key)?.maximum }} {{ recommendationFor(entry.key)?.unit }}</small>
+                        </ion-label>
+                        <span [class.bad]="recommendationFor(entry.key) && (entry.value < recommendationFor(entry.key)!.minimum || entry.value > recommendationFor(entry.key)!.maximum)">{{ entry.value }}</span>
+                    </ion-item>
+                }</ion-list>
+                <ion-card class="chart-card">
+                    <ion-card-header>
+                        <ion-card-title>{{ names[chartComponent] }} időbeli alakulása</ion-card-title>
+                    </ion-card-header>
+                    <ion-card-content>
+                        <app-chart [tests]="tests" [component]="chartComponent"
+                                   [recommendation]="activeRecommendation"></app-chart>
+                        <p class="chart-note">Ajánlott tartomány · Tartományon kívüli érték</p></ion-card-content>
+                </ion-card>
+            </section>
+        }
+    </main>
+    <app-test-entry-modal [open]="open" [rows]="rows" [recommendations]="recommendations" (close)="open = false"
+                          (addRow)="addRow()" (save)="save()" (rowsChange)="updateRows($event)"></app-test-entry-modal>
+</ion-content>

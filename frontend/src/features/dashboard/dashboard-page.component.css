@@ -1,0 +1,15 @@
+.dashboard { max-width: 1100px; margin: 0 auto; padding: 38px 22px; }
+.welcome, .section-head { display: flex; justify-content: space-between; align-items: end; gap: 20px; }
+.welcome { margin-bottom: 38px; } .welcome h1 { font-size: clamp(25px, 4vw, 39px); margin: 0 0 8px; }
+.welcome ion-button { --background: var(--mint-dark); --border-radius: 7px; }
+.section-head { align-items: center; margin-bottom: 15px; } .section-head h2 { font-size: 20px; margin: 0; }
+.test-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+.test-grid ion-card { margin: 0; border: 1px solid var(--line); box-shadow: none; }
+.test-grid ion-card-title { font-size: 16px; color: var(--navy); }
+.date { color: var(--muted); font-size: 12px; } .empty-card { padding: 15px; color: var(--muted); border: 1px dashed #bbd5d0; box-shadow: none; }
+.detail { margin-top: 42px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 24px; }
+.value-list { border-top: 1px solid var(--line); margin-bottom: 22px; } .value-list ion-item { --padding-start: 0; --inner-padding-end: 0; }
+.value-list ion-label small { display: block; color: var(--muted); font-size: 11px; margin-top: 3px; } .value-list ion-item > span { font-weight: 700; } .bad { color: #d9535f; }
+.chart-card { margin: 20px 0 0; border: 1px solid var(--line); box-shadow: none; } .chart-card ion-card-title { font-size: 16px; }
+.chart-note { font-size: 11px; color: var(--muted); }
+@media (max-width: 650px) { .dashboard { padding: 25px 16px; } .welcome { display: block; } .welcome ion-button { margin-top: 18px; } .detail { padding: 16px; } }

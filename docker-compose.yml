@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: lyfepulse-postgres
+    environment:
+      POSTGRES_DB: lyfepulse
+      POSTGRES_USER: lyfepulse
+      POSTGRES_PASSWORD: lyfepulse
+    ports:
+      - "5432:5432"
+    volumes:
+      - lyfepulse-postgres-data:/var/lib/postgresql/data
+
+volumes:
+  lyfepulse-postgres-data:

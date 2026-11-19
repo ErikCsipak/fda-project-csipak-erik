@@ -1,0 +1,8 @@
+.auth-page { --background: linear-gradient(135deg, #f1faf7, #fff 48%, #eff4fc); }
+.auth-card { width: min(460px, calc(100% - 32px)); margin: 7vh auto; background: #fff; border-radius: 24px; padding: 36px; box-shadow: 0 22px 65px #223c5d14; }
+.brand { font-size: 24px; font-weight: 800; color: var(--navy); display: flex; align-items: center; gap: 8px; }
+.brand span:last-child { color: var(--mint-dark); }
+.brand-mark { background: var(--mint); color: #fff; border-radius: 11px; width: 36px; height: 36px; display: grid; place-items: center; }
+.auth-card ion-item { --padding-start: 0; --inner-padding-end: 0; margin: 10px 0 14px; }
+.auth-card ion-button { --background: var(--mint-dark); margin-top: 24px; height: 45px; }
+.link-button { display: block; margin: 22px auto 0; border: 0; background: none; color: var(--mint-dark); font-weight: 600; }
