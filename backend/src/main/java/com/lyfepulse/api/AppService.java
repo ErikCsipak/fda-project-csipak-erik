@@ -32,11 +32,27 @@ public class AppService {
     return id;
   }
   @Transactional public TestSummary save(Long userId, TestInput input) {
+    validateTestInput(input);
+    BloodTest test = new BloodTest(); test.createdBy = userId; test.createdAt = Instant.now(); test.values = new LinkedHashMap<>(input.values());
+    test.persist(); return summary(test);
+  }
+  @Transactional public TestSummary update(Long userId, Long id, TestInput input) {
+    validateTestInput(input);
+    BloodTest test = BloodTest.find("id = ?1 and createdBy = ?2", id, userId).firstResult();
+    if (test == null) throw error(404, "Blood test not found");
+    test.values = new LinkedHashMap<>(input.values());
+    test.persist();
+    return summary(test);
+  }
+  @Transactional public void delete(Long userId, Long id) {
+    BloodTest test = BloodTest.find("id = ?1 and createdBy = ?2", id, userId).firstResult();
+    if (test == null) throw error(404, "Blood test not found");
+    test.delete();
+  }
+  private void validateTestInput(TestInput input) {
     if (input == null || input.values() == null || input.values().isEmpty()) throw error(400, "At least one component is required");
     Set<String> validComponents = recommendations().stream().map(Recommendation::component).collect(java.util.stream.Collectors.toSet());
     input.values().forEach((name, value) -> { if (!validComponents.contains(name) || value == null) throw error(400, "Invalid component or value"); });
-    BloodTest test = new BloodTest(); test.createdBy = userId; test.createdAt = Instant.now(); test.values = new LinkedHashMap<>(input.values());
-    test.persist(); return summary(test);
   }
   public List<TestSummary> list(Long userId) { return BloodTest.<BloodTest>list("createdBy = ?1 order by createdAt desc", userId).stream().map(this::summary).toList(); }
   public TestSummary get(Long userId, Long id) { BloodTest test = BloodTest.find("id = ?1 and createdBy = ?2", id, userId).firstResult(); if (test == null) throw error(404, "Blood test not found"); return summary(test); }
@@ -49,4 +65,3 @@ public class AppService {
   private static void validateCredentials(Credentials c) { if (c == null || c.email() == null || !c.email().contains("@") || c.password() == null || c.password().length() < 8) throw error(400, "A valid email and password of at least 8 characters are required"); }
   private static WebApplicationException error(int status, String message) { return new WebApplicationException(message, Response.status(status).entity(Map.of("error", message)).build()); }
 }
-

@@ -13,7 +13,7 @@
             <div><p class="eyebrow">BLOOD TEST TRACKING</p>
                 <h1>Your health, in rhythm.</h1>
                 <p class="muted">Save your lab results and follow the changes.</p></div>
-            <ion-button (click)="open = true">
+            <ion-button (click)="openAdd()">
                 <ion-icon slot="start" [icon]="add"></ion-icon>
                 Add bloodtest
             </ion-button>
@@ -22,7 +22,7 @@
             <p class="error">{{ error }}</p>
         }
         <section class="section-head">
-            <div><p class="eyebrow">SAVED RESULTS</p>
+            <div>
                 <h2>Latest blood tests</h2></div>
         </section>
         @if (!tests.length) {
@@ -45,10 +45,18 @@
                 <div class="section-head">
                     <div><p class="eyebrow">SELECTED RESULT</p>
                         <h2>Values and trend</h2></div>
-                    <ion-select [value]="chartComponent" interface="popover"
-                                (ionChange)="chartComponent = $event.detail.value">@for (recommendation of recommendations; track recommendation.component) {
-                        <ion-select-option [value]="recommendation.component">{{ label(recommendation.component) }}</ion-select-option>
-                    }</ion-select>
+                        <div class="detail-actions">
+                        <ion-button fill="clear" aria-label="Edit bloodtest" (click)="openEdit(test)">
+                            <ion-icon slot="icon-only" [icon]="createOutline"></ion-icon>
+                        </ion-button>
+                        <ion-button fill="clear" aria-label="Delete bloodtest" (click)="deleteTest(test)">
+                            <ion-icon slot="icon-only" [icon]="trashOutline"></ion-icon>
+                        </ion-button>
+                        <ion-select [value]="chartComponent" interface="popover"
+                                    (ionChange)="chartComponent = $event.detail.value">@for (recommendation of recommendations; track recommendation.component) {
+                            <ion-select-option [value]="recommendation.component">{{ label(recommendation.component) }}</ion-select-option>
+                        }</ion-select>
+                        </div>
                 </div>
                 <ion-list class="value-list">@for (entry of test.values | keyvalue; track entry.key) {
                     <ion-item>
@@ -71,8 +79,6 @@
             </section>
         }
     </main>
-    <app-test-entry-modal [open]="open" [rows]="rows" [recommendations]="recommendations" (close)="open = false"
-                          (addRow)="addRow()" (save)="save()" (rowsChange)="updateRows($event)"></app-test-entry-modal>
+    <app-test-entry-modal [open]="open" [editing]="editingId !== null" [rows]="rows" [recommendations]="recommendations" (close)="closeModal()"
+                          (addRow)="addRow()" (removeRow)="removeRow($event)" (save)="save()" (rowsChange)="updateRows($event)"></app-test-entry-modal>
 </ion-content>
-
-

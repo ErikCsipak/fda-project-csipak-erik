@@ -8,6 +8,8 @@
 .test-grid ion-card-title { font-size: 16px; color: var(--navy); }
 .date { color: var(--muted); font-size: 12px; } .empty-card { padding: 15px; color: var(--muted); border: 1px dashed #bbd5d0; box-shadow: none; }
 .detail { margin-top: 42px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 24px; }
+.detail-actions { display: flex; align-items: center; gap: 2px; }
+.detail-actions ion-button { --padding-start: 8px; --padding-end: 8px; margin: 0; color: var(--navy); }
 .value-list { border-top: 1px solid var(--line); margin-bottom: 22px; } .value-list ion-item { --padding-start: 0; --inner-padding-end: 0; }
 .value-list ion-label small { display: block; color: var(--muted); font-size: 11px; margin-top: 3px; } .value-list ion-item > span { font-weight: 700; } .bad { color: #d9535f; }
 .chart-card { margin: 20px 0 0; border: 1px solid var(--line); box-shadow: none; } .chart-card ion-card-title { font-size: 16px; }

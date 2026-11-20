@@ -55,4 +55,18 @@ public class ApiResource {
     public TestSummary create(@HeaderParam("Authorization") String auth, TestInput body) {
         return service.save(service.userId(auth), body);
     }
+
+    @PUT
+    @Transactional
+    @Path("/tests/{id}")
+    public TestSummary update(@HeaderParam("Authorization") String auth, @PathParam("id") Long id, TestInput body) {
+        return service.update(service.userId(auth), id, body);
+    }
+
+    @DELETE
+    @Transactional
+    @Path("/tests/{id}")
+    public void delete(@HeaderParam("Authorization") String auth, @PathParam("id") Long id) {
+        service.delete(service.userId(auth), id);
+    }
 }
