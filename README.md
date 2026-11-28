@@ -82,7 +82,13 @@ docker compose down
 
 ## Backend tests and releases
 
-With PostgreSQL running, run the backend unit and Cucumber integration tests from `backend`:
+Run the database-independent backend unit tests from `backend`:
+
+```sh
+mvn test
+```
+
+With PostgreSQL running, run the complete backend unit and Cucumber integration test suite:
 
 ```sh
 mvn verify
