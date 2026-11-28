@@ -1,6 +1,6 @@
 # LyfePulse Minimal
 
-A small, standalone patient application based on the patient screen plans. It has e-mail/password authentication, manual blood-test entry, saved test cards, reference ranges, and a history chart. There are no roles, external services, CI workflows, or dependencies on the parent `Diplomamunka-LyfePulse` project.
+A small, standalone patient application based on the patient screen plans. It has e-mail/password authentication, manual blood-test entry, saved test cards, reference ranges, and a history chart. There are no roles or dependencies on the parent `Diplomamunka-LyfePulse` project.
 
 ## Requirements
 
@@ -79,3 +79,19 @@ To stop PostgreSQL:
 ```sh
 docker compose down
 ```
+
+## Backend tests and releases
+
+Run the database-independent backend unit tests from `backend`:
+
+```sh
+mvn test
+```
+
+With PostgreSQL running, run the complete backend unit and Cucumber integration test suite:
+
+```sh
+mvn verify
+```
+
+The `Build backend` GitHub Actions workflow runs this build and test suite on pushes and pull requests. Start the `Release backend` workflow manually in GitHub Actions to create a release using the version in `backend/pom.xml`; the Quarkus application archive is attached to the release.
