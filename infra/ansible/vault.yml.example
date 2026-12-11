@@ -1,0 +1,5 @@
+db_password: "REPLACE_WITH_A_UNIQUE_DATABASE_PASSWORD"
+# Leave these empty for public GHCR packages. For private packages use a GitHub
+# account name and a fine-grained token with read-only package access.
+ghcr_username: ""
+ghcr_token: ""

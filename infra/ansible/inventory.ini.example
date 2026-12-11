@@ -1,0 +1,5 @@
+[app]
+lyfepulse ansible_host=REPLACE_WITH_OPENTOFU_VM_PUBLIC_IP ansible_user=lyfepulse ansible_ssh_private_key_file=~/.ssh/lyfepulse-gcp
+
+[app:vars]
+ansible_python_interpreter=/usr/bin/python3
