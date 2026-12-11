@@ -1,0 +1,288 @@
+---
+- name: Configure and deploy LyfePulse
+  hosts: app
+  become: true
+  vars:
+    app_directory: /opt/lyfepulse
+    maven_version: "3.9.11"
+    maven_sha512: "bcfe4fe305c962ace56ac7b5fc7a08b87d5abd8b7e89027ab251069faebee516b0ded8961445d6d91ec1985dfe30f8153268843c89aa392733d1a3ec956c9978"
+  tasks:
+    - name: Validate deployment configuration
+      ansible.builtin.assert:
+        that:
+          - deployment_environment is defined
+          - deployment_environment | default('') in ['dev', 'prod']
+          - db_password is defined
+          - db_password | length >= 12
+          - db_password is match('^[^\\r\\n]+$')
+          - image_namespace is defined
+          - image_tag is defined
+          - app_public_url is defined
+          - app_public_url is match('^http://')
+          - app_http_port | int == 80
+          - (ghcr_token | default('') | length == 0) or (ghcr_username | default('') | length > 0)
+        fail_msg: >-
+          Select deployment_environment as dev or prod, provide deployment.yml
+          and an Ansible Vault file with a database password of at least 12 characters.
+          The initial public endpoint is HTTP.
+
+    - name: Check that the selected environment configuration exists
+      ansible.builtin.stat:
+        path: "{{ playbook_dir }}/../../gitops/{{ deployment_environment }}/application.properties"
+      delegate_to: localhost
+      become: false
+      register: selected_config
+
+    - name: Require the selected environment configuration
+      ansible.builtin.assert:
+        that:
+          - selected_config.stat.exists
+          - selected_config.stat.isreg
+        fail_msg: "Missing gitops/{{ deployment_environment }}/application.properties."
+
+    - name: Install base packages and Java 17
+      ansible.builtin.apt:
+        name:
+          - ca-certificates
+          - curl
+          - gnupg
+          - openjdk-17-jdk
+          - python3-debian
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Download Maven distribution
+      ansible.builtin.get_url:
+        url: "https://archive.apache.org/dist/maven/maven-3/{{ maven_version }}/binaries/apache-maven-{{ maven_version }}-bin.tar.gz"
+        dest: "/tmp/apache-maven-{{ maven_version }}-bin.tar.gz"
+        checksum: "sha512:{{ maven_sha512 }}"
+        mode: "0644"
+
+    - name: Install Maven
+      ansible.builtin.unarchive:
+        src: "/tmp/apache-maven-{{ maven_version }}-bin.tar.gz"
+        dest: /opt
+        remote_src: true
+        creates: "/opt/apache-maven-{{ maven_version }}"
+
+    - name: Set Maven executable path
+      ansible.builtin.file:
+        src: "/opt/apache-maven-{{ maven_version }}/bin/mvn"
+        dest: /usr/local/bin/mvn
+        state: link
+
+    - name: Create apt keyrings directory
+      ansible.builtin.file:
+        path: /etc/apt/keyrings
+        state: directory
+        mode: "0755"
+
+    - name: Add Docker repository signing key
+      ansible.builtin.get_url:
+        url: https://download.docker.com/linux/ubuntu/gpg
+        dest: /etc/apt/keyrings/docker.asc
+        mode: "0644"
+
+    - name: Get Debian package architecture
+      ansible.builtin.command: dpkg --print-architecture
+      register: docker_architecture
+      changed_when: false
+
+    - name: Add Docker apt repository
+      ansible.builtin.deb822_repository:
+        name: docker
+        types: deb
+        uris: https://download.docker.com/linux/ubuntu
+        suites: "{{ ansible_distribution_release }}"
+        components: stable
+        architectures: "{{ docker_architecture.stdout }}"
+        signed_by: /etc/apt/keyrings/docker.asc
+        state: present
+
+    - name: Install Docker Engine and Compose plugin
+      ansible.builtin.apt:
+        name:
+          - docker-ce
+          - docker-ce-cli
+          - containerd.io
+          - docker-buildx-plugin
+          - docker-compose-plugin
+        state: present
+        update_cache: true
+
+    - name: Enable and start Docker
+      ansible.builtin.service:
+        name: docker
+        state: started
+        enabled: true
+
+    - name: Create application directory
+      ansible.builtin.file:
+        path: "{{ app_directory }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0750"
+
+    - name: Copy Compose deployment files
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/../../{{ item }}"
+        dest: "{{ app_directory }}/{{ item }}"
+        owner: root
+        group: root
+        mode: "0640"
+      loop:
+        - docker-compose.app.yml
+        - docker-compose.registry.yml
+
+    - name: Install protected application environment
+      ansible.builtin.template:
+        src: templates/app.env.j2
+        dest: "{{ app_directory }}/.env"
+        owner: root
+        group: root
+        mode: "0600"
+      no_log: true
+
+    - name: Install selected Quarkus environment configuration
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/../../gitops/{{ deployment_environment }}/application.properties"
+        dest: "{{ app_directory }}/application.properties"
+        owner: root
+        group: root
+        mode: "0644"
+      register: selected_config_copy
+
+    - name: Pull and start the application
+      block:
+        - name: Authenticate to GHCR when a token is provided
+          ansible.builtin.command:
+            argv:
+              - docker
+              - login
+              - ghcr.io
+              - --username
+              - "{{ ghcr_username }}"
+              - --password-stdin
+            stdin: "{{ ghcr_token }}"
+          when:
+            - ghcr_token is defined
+            - ghcr_token | length > 0
+          no_log: true
+
+        - name: Pull released application images
+          ansible.builtin.command:
+            argv:
+              - docker
+              - compose
+              - -f
+              - docker-compose.app.yml
+              - -f
+              - docker-compose.registry.yml
+              - pull
+          args:
+            chdir: "{{ app_directory }}"
+          register: compose_pull
+          changed_when: "'Pulled' in compose_pull.stdout"
+
+        - name: Check whether a backend container already exists
+          ansible.builtin.command:
+            argv:
+              - docker
+              - compose
+              - -f
+              - docker-compose.app.yml
+              - -f
+              - docker-compose.registry.yml
+              - ps
+              - --all
+              - --quiet
+              - backend
+          args:
+            chdir: "{{ app_directory }}"
+          register: existing_backend
+          changed_when: false
+
+        - name: Start Compose stack without building images on the VM
+          ansible.builtin.command:
+            argv:
+              - docker
+              - compose
+              - -f
+              - docker-compose.app.yml
+              - -f
+              - docker-compose.registry.yml
+              - up
+              - --detach
+              - --no-build
+          args:
+            chdir: "{{ app_directory }}"
+          register: compose_up
+          changed_when: >-
+            'Created' in compose_up.stdout or
+            'Recreated' in compose_up.stdout or
+            'Started' in compose_up.stdout
+
+        - name: Restart backend when its mounted configuration changed
+          ansible.builtin.command:
+            argv:
+              - docker
+              - compose
+              - -f
+              - docker-compose.app.yml
+              - -f
+              - docker-compose.registry.yml
+              - restart
+              - backend
+          args:
+            chdir: "{{ app_directory }}"
+          when:
+            - selected_config_copy.changed
+            - existing_backend.stdout | trim | length > 0
+          changed_when: true
+
+        - name: Wait for backend readiness
+          ansible.builtin.command:
+            argv:
+              - docker
+              - compose
+              - -f
+              - docker-compose.app.yml
+              - -f
+              - docker-compose.registry.yml
+              - exec
+              - -T
+              - backend
+              - curl
+              - --fail
+              - --silent
+              - http://localhost:8080/q/health/ready
+          args:
+            chdir: "{{ app_directory }}"
+          register: backend_readiness
+          changed_when: false
+          retries: 18
+          delay: 10
+          until: backend_readiness.rc == 0
+
+        - name: Verify the public frontend responds locally
+          ansible.builtin.uri:
+            url: http://127.0.0.1/
+            status_code: 200
+            return_content: false
+          register: frontend_readiness
+          retries: 6
+          delay: 5
+          until: frontend_readiness.status == 200
+      always:
+        - name: Remove temporary GHCR authentication
+          ansible.builtin.command:
+            argv:
+              - docker
+              - logout
+              - ghcr.io
+          when:
+            - ghcr_token is defined
+            - ghcr_token | length > 0
+          changed_when: false

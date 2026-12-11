@@ -1,0 +1,7 @@
+project_id        = "your-gcp-project-id"
+region            = "europe-west3"
+zone              = "europe-west3-a"
+machine_type      = "e2-medium"
+boot_disk_size_gb = 30
+allowed_ssh_cidr  = "YOUR_PUBLIC_IP/32"
+ssh_public_key_path = "~/.ssh/lyfepulse-gcp.pub"
