@@ -1,0 +1,49 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: lyfepulse
+      POSTGRES_USER: lyfepulse
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD before starting the application stack}
+    volumes:
+      - lyfepulse-app-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lyfepulse -d lyfepulse"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/lyfepulse
+      DB_USER: lyfepulse
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD before starting the application stack}
+      APP_PUBLIC_URL: ${APP_PUBLIC_URL:-http://localhost:5173}
+    volumes:
+      - ${BACKEND_CONFIG_FILE:-./gitops/dev/application.properties}:/work/config/application.properties:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8080/q/health/ready"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+    ports:
+      - "${APP_HTTP_PORT:-8081}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  lyfepulse-app-data:
