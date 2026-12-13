@@ -195,4 +195,4 @@ The `Build and verify` GitHub Actions workflow builds the frontend and runs the 
 
 ## AI-assisted work evidence
 
-See [`docs/AI-REVIEW.md`](docs/AI-REVIEW.md) for the reviewed changes and their verification status. For future substantial AI suggestions, record the proposal, acceptance decision, rationale, and technical check. Do not include real credentials, patient data, or other sensitive information.
+See [`docs/AI-REVIEW.md`](docs/AI-audit.md) for the reviewed changes and their verification status. For future substantial AI suggestions, record the proposal, acceptance decision, rationale, and technical check. Do not include real credentials, patient data, or other sensitive information.
